@@ -55,7 +55,7 @@
       set('--d', (0.8 + i * 0.075).toFixed(3) + 's');
       const c = document.createElement('div');
       c.className = 'cube' + (y >= 3 || (y === 2 && x === 1) ? ' lit' : '');
-      ['f', 'k', 'r', 'l', 't', 'u'].forEach(f => {
+      ['f', 'k', 'r', 'l', 't'].forEach(f => { // no bottom face: the camera always looks down on the build
         const face = document.createElement('i');
         face.className = 'face ' + f;
         c.appendChild(face);
@@ -101,33 +101,46 @@
 
   /* --- nav + scroll progress --- */
   const nav = $('#nav'), bar = $('#progress');
-  let lastY = scrollY;
+  let lastY = scrollY, maxScroll = 1, ticking = false;
+  const measure = () => { maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight); };
   const onScroll = () => {
+    ticking = false;
     const y = scrollY;
     nav.classList.toggle('scrolled', y > 20);
     nav.classList.toggle('hide', y > lastY && y > 500);
     lastY = y;
-    const max = document.documentElement.scrollHeight - innerHeight;
-    bar.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+    bar.style.transform = `scaleX(${Math.min(1, y / maxScroll)})`;
   };
-  addEventListener('scroll', onScroll, { passive: true });
+  // at most one update per frame, and no layout reads while scrolling
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  measure();
   onScroll();
+
+  /* --- pause looping animations of sections that are off screen --- */
+  const pauser = new IntersectionObserver(entries => {
+    entries.forEach(e => e.target.classList.toggle('paused', !e.isIntersecting));
+  });
+  $$('.hero, .marquee, #team, .contact').forEach(el => pauser.observe(el));
 
   if (fine && !reduce) {
     /* --- custom cursor --- */
     body.classList.add('has-cursor');
     const ring = $('#cursor'), dot = $('#cursorDot');
-    let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my;
-    addEventListener('mousemove', e => {
-      mx = e.clientX; my = e.clientY;
-      dot.style.transform = `translate(${mx}px, ${my}px)`;
-    }, { passive: true });
+    let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my, following = false;
+    // the ring only animates while it is catching up (no work while the mouse rests)
     const follow = () => {
       rx += (mx - rx) * 0.18; ry += (my - ry) * 0.18;
       ring.style.transform = `translate(${rx.toFixed(1)}px, ${ry.toFixed(1)}px)`;
-      requestAnimationFrame(follow);
+      if (Math.abs(mx - rx) + Math.abs(my - ry) > 0.3) requestAnimationFrame(follow);
+      else following = false;
     };
-    follow();
+    addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      dot.style.transform = `translate(${mx}px, ${my}px)`;
+      if (!following) { following = true; requestAnimationFrame(follow); }
+    }, { passive: true });
     document.addEventListener('mouseover', e => ring.classList.toggle('big', !!e.target.closest('a, button, .card, .member')));
     document.addEventListener('mouseleave', () => body.classList.add('cursor-out'));
     document.addEventListener('mouseenter', () => body.classList.remove('cursor-out'));
@@ -179,7 +192,8 @@
       }));
     };
     resize();
-    addEventListener('resize', resize);
+    let rsz;
+    addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(resize, 150); });
     const hero = cv.parentElement;
     hero.addEventListener('mousemove', e => {
       const r = cv.getBoundingClientRect();
@@ -187,7 +201,9 @@
     });
     hero.addEventListener('mouseleave', () => { m.x = m.y = -1e4; });
 
-    const LINK = 130;
+    // Speed: the colour is set once and each line only changes globalAlpha (a number), instead of
+    // building and parsing a new rgba() text for every line. Squared distances avoid most square roots.
+    const LINK = 130, LINK2 = LINK * LINK, MOUSE = 200, MOUSE2 = MOUSE * MOUSE;
     const draw = () => {
       if (!run) return;
       ctx.clearRect(0, 0, W, H);
@@ -195,27 +211,33 @@
         p.x += p.vx; p.y += p.vy;
         if (p.x < 0 || p.x > W) p.vx *= -1;
         if (p.y < 0 || p.y > H) p.vy *= -1;
-        const dx = p.x - m.x, dy = p.y - m.y, d = Math.hypot(dx, dy);
-        if (d > 0 && d < 140) { const f = ((140 - d) / 140) * 2; p.x += (dx / d) * f; p.y += (dy / d) * f; }
+        const dx = p.x - m.x, dy = p.y - m.y, d2 = dx * dx + dy * dy;
+        if (d2 > 0 && d2 < 19600) { const d = Math.sqrt(d2), f = ((140 - d) / 140) * 2; p.x += (dx / d) * f; p.y += (dy / d) * f; }
       }
       ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgb(167,139,250)';
       for (let i = 0; i < pts.length; i++) {
         const a = pts[i];
         for (let j = i + 1; j < pts.length; j++) {
           const b = pts[j], dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
-          if (d2 < LINK * LINK) {
-            ctx.strokeStyle = `rgba(167,139,250,${((1 - Math.sqrt(d2) / LINK) * 0.22).toFixed(3)})`;
+          if (d2 < LINK2) {
+            ctx.globalAlpha = (1 - Math.sqrt(d2) / LINK) * 0.22;
             ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
           }
         }
-        const md = Math.hypot(a.x - m.x, a.y - m.y);
-        if (md < 200) {
-          ctx.strokeStyle = `rgba(196,181,253,${((1 - md / 200) * 0.45).toFixed(3)})`;
+      }
+      ctx.strokeStyle = 'rgb(196,181,253)';
+      for (const a of pts) {
+        const dx = a.x - m.x, dy = a.y - m.y, d2 = dx * dx + dy * dy;
+        if (d2 < MOUSE2) {
+          ctx.globalAlpha = (1 - Math.sqrt(d2) / MOUSE) * 0.45;
           ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(m.x, m.y); ctx.stroke();
         }
       }
-      ctx.fillStyle = 'rgba(196,181,253,.85)';
+      ctx.globalAlpha = 0.85;
+      ctx.fillStyle = 'rgb(196,181,253)';
       for (const p of pts) { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill(); }
+      ctx.globalAlpha = 1;
       requestAnimationFrame(draw);
     };
     new IntersectionObserver(([e]) => {
