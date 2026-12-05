@@ -6,6 +6,19 @@
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const body = document.body;
 
+  /* --- High Speed switch: turns off the costly effects (the choice is saved on this device) --- */
+  const root = document.documentElement, speedBtn = $('#speedToggle'), speedHooks = [];
+  let fast = false;
+  try { fast = localStorage.getItem('vb-fast') === '1'; } catch {}
+  root.classList.toggle('fast', fast);
+  const setFast = (on, save) => {
+    fast = on;
+    root.classList.toggle('fast', on);
+    if (speedBtn) speedBtn.setAttribute('aria-checked', String(on));
+    if (save) { try { localStorage.setItem('vb-fast', on ? '1' : '0'); } catch {} }
+    speedHooks.forEach(f => f(on));
+  };
+
   /* --- text scramble (eyebrow labels) --- */
   const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#/<>_*+=';
   function scramble(el) {
@@ -69,6 +82,7 @@
     const wrap = $('#tiltWrap'), aurora = $('.aurora');
     if (fine && !reduce) {
       $('.hero').addEventListener('mousemove', e => {
+        if (fast) return;
         const px = e.clientX / innerWidth - 0.5, py = e.clientY / innerHeight - 0.5;
         wrap.style.transform = `rotateX(${(-py * 14).toFixed(2)}deg) rotateY(${(px * 20).toFixed(2)}deg)`;
         aurora.style.transform = `translate(${(px * 40).toFixed(1)}px, ${(py * 40).toFixed(1)}px)`;
@@ -126,7 +140,7 @@
 
   if (fine && !reduce) {
     /* --- custom cursor --- */
-    body.classList.add('has-cursor');
+    speedHooks.push(on => body.classList.toggle('has-cursor', !on)); // High Speed = the normal mouse pointer
     const ring = $('#cursor'), dot = $('#cursorDot');
     let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my, following = false;
     // the ring only animates while it is catching up (no work while the mouse rests)
@@ -137,6 +151,7 @@
       else following = false;
     };
     addEventListener('mousemove', e => {
+      if (fast) return;
       mx = e.clientX; my = e.clientY;
       dot.style.transform = `translate(${mx}px, ${my}px)`;
       if (!following) { following = true; requestAnimationFrame(follow); }
@@ -148,6 +163,7 @@
     /* --- magnetic buttons --- */
     $$('.magnetic').forEach(b => {
       b.addEventListener('mousemove', e => {
+        if (fast) return;
         const r = b.getBoundingClientRect();
         const x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
         b.style.transform = `translate(${(x * 0.25).toFixed(1)}px, ${(y * 0.35).toFixed(1)}px)`;
@@ -158,6 +174,7 @@
     /* --- 3D tilt + spotlight on cards --- */
     $$('.tilt').forEach(c => {
       c.addEventListener('mousemove', e => {
+        if (fast) return;
         const r = c.getBoundingClientRect();
         const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
         const k = Math.min(1, 420 / r.width) * 9;
@@ -240,11 +257,16 @@
       ctx.globalAlpha = 1;
       requestAnimationFrame(draw);
     };
-    new IntersectionObserver(([e]) => {
+    // runs only while the hero is on screen and High Speed is off
+    let seen = false;
+    const update = () => {
       const was = run;
-      run = e.isIntersecting;
+      run = seen && !fast;
       if (run && !was) requestAnimationFrame(draw);
-    }).observe(cv);
+      if (!run) ctx.clearRect(0, 0, W, H);
+    };
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; update(); }).observe(cv);
+    speedHooks.push(update);
   }
 
   /* --- lightbox: click a build to see it big --- */
@@ -316,6 +338,12 @@
     }
   });
   document.addEventListener('dragstart', e => { if (e.target.closest('img')) e.preventDefault(); });
+
+  if (speedBtn) speedBtn.addEventListener('click', () => {
+    setFast(!fast, true);
+    toast(fast ? 'High Speed on: heavy effects are off' : 'High Speed off: all effects are back');
+  });
+  setFast(fast);
 
   $('#year').textContent = new Date().getFullYear();
 })();

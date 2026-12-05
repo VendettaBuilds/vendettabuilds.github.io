@@ -42,7 +42,12 @@
     <a href="#team">Team</a>
     <a href="#process">Process</a>
   </nav>
-  <a href="#contact" class="btn btn-primary btn-sm magnetic">Let's talk <span class="arrow">&#8599;</span></a>
+  <div class="nav-right">
+    <button class="speed" id="speedToggle" type="button" role="switch" aria-checked="false" title="Turns off the heaviest animations so the site runs smoother">
+      <span class="speed-label">High Speed</span><span class="speed-track" aria-hidden="true"><i></i></span>
+    </button>
+    <a href="#contact" class="btn btn-primary btn-sm magnetic nav-talk">Let's talk <span class="arrow">&#8599;</span></a>
+  </div>
 </header>
 
 <main id="top">
@@ -100,15 +105,15 @@
     </div>
 
     <div class="grid">
-      <article class="card tilt reveal wide" data-full="images/neon-lounge.jpg">
-        <div class="card-media"><img src="images/neon-lounge.jpg" alt="Neon Lounge: A night club with booths, a balcony and glowing neon strips." loading="lazy" decoding="async"><span class="card-num">01</span></div>
-        <span class="card-open">&#8599;</span>
-        <div class="card-body"><div><h3>Neon Lounge</h3><p>A night club with booths, a balcony and glowing neon strips.</p></div><span class="tag">Interior</span></div>
-      </article>
-      <article class="card tilt reveal" style="--d:.1s" data-full="images/red-corridor.jpg">
-        <div class="card-media"><img src="images/red-corridor.jpg" alt="Red Corridor: Hotel hallway with damask walls, wooden arches and warm lamps." loading="lazy" decoding="async"><span class="card-num">02</span></div>
+      <article class="card tilt reveal wide" data-full="images/red-corridor.jpg">
+        <div class="card-media"><img src="images/red-corridor.jpg" alt="Red Corridor: Hotel hallway with damask walls, wooden arches and warm lamps." loading="lazy" decoding="async"><span class="card-num">01</span></div>
         <span class="card-open">&#8599;</span>
         <div class="card-body"><div><h3>Red Corridor</h3><p>Hotel hallway with damask walls, wooden arches and warm lamps.</p></div><span class="tag">Interior</span></div>
+      </article>
+      <article class="card tilt reveal" style="--d:.1s" data-full="images/neon-lounge.jpg">
+        <div class="card-media"><img src="images/neon-lounge.jpg" alt="Neon Lounge: A night club with booths, a balcony and glowing neon strips." loading="lazy" decoding="async"><span class="card-num">02</span></div>
+        <span class="card-open">&#8599;</span>
+        <div class="card-body"><div><h3>Neon Lounge</h3><p>A night club with booths, a balcony and glowing neon strips.</p></div><span class="tag">Interior</span></div>
       </article>
       <article class="card tilt reveal" data-full="images/hotel-room.jpg">
         <div class="card-media"><img src="images/hotel-room.jpg" alt="Hotel Room: A cosy guest room: patterned walls, carpet and soft lamp light." loading="lazy" decoding="async"><span class="card-num">03</span></div>
@@ -145,10 +150,10 @@
         <span class="card-open">&#8599;</span>
         <div class="card-body"><div><h3>Coral Reef</h3><p>An underwater world with coral, a sunken temple, fish and a shark.</p></div><span class="tag">Map</span></div>
       </article>
-      <article class="card tilt reveal" style="--d:.1s" data-full="images/mist-island.jpg">
-        <div class="card-media"><img src="images/mist-island.jpg" alt="Mist Island: A cliff island in the fog with arches, pines and a tower." loading="lazy" decoding="async"><span class="card-num">10</span></div>
+      <article class="card tilt reveal" style="--d:.1s" data-full="images/battlegrounds.jpg">
+        <div class="card-media"><img src="images/battlegrounds.jpg" alt="Battlegrounds Map: A cliff island arena for a battlegrounds game, with arches, pines and a tower." loading="lazy" decoding="async"><span class="card-num">10</span></div>
         <span class="card-open">&#8599;</span>
-        <div class="card-body"><div><h3>Mist Island</h3><p>A cliff island in the fog with arches, pines and a tower.</p></div><span class="tag">Map</span></div>
+        <div class="card-body"><div><h3>Battlegrounds Map</h3><p>A cliff island arena for a battlegrounds game, with arches, pines and a tower.</p></div><span class="tag">Map</span></div>
       </article>
     </div>
   </section>

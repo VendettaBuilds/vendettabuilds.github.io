@@ -297,3 +297,28 @@ img{-webkit-user-drag:none;-webkit-user-select:none;user-select:none;-webkit-tou
   .block{opacity:1;transform:translate3d(var(--x),var(--y),var(--z))}
   .scene{transform:rotateX(-26deg) rotateY(45deg)}
 }
+
+/* ===== High Speed switch (nav) ===== */
+.nav-right{display:flex;align-items:center;gap:14px}
+.speed{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border:1px solid var(--line2);border-radius:999px;background:rgba(18,14,29,.6);color:var(--dim);font:inherit;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:color .3s,border-color .3s,background .3s}
+.speed:hover{color:var(--text,#fff);border-color:var(--p2)}
+.speed:focus-visible{outline:2px solid var(--p2);outline-offset:3px}
+.speed-track{position:relative;width:34px;height:18px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid var(--line2);transition:background .3s,border-color .3s}
+.speed-track i{position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--dim);transition:transform .3s var(--ease),background .3s}
+.speed[aria-checked="true"]{color:var(--p3);border-color:var(--p1);background:rgba(109,40,217,.22)}
+.speed[aria-checked="true"] .speed-track{background:var(--p1);border-color:var(--p1)}
+.speed[aria-checked="true"] .speed-track i{transform:translateX(16px);background:#fff}
+@media (max-width:620px){
+  .nav-talk{display:none}
+  .speed{padding:7px 8px 7px 12px;font-size:10.5px;letter-spacing:.1em}
+}
+
+/* ===== High Speed mode: the costly effects stop or go, the look stays ===== */
+.fast #particles,.fast .cursor,.fast .cursor-dot{display:none!important}
+.fast .aurora span,.fast .ground,.fast .block.ghost .cube,.fast .marquee-track,.fast .avatar::before,.fast .dot,.fast .scroll-hint i::after,.fast .contact-glow{animation:none!important}
+.fast .scene{animation:none!important;transform:rotateX(-26deg) rotateY(45deg)}
+.fast .aurora,.fast #tiltWrap{transform:none!important}
+.fast .card{transform:none!important}
+.fast .card::before{display:none}
+.fast .nav.scrolled{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(9,7,15,.95)}
+.fast .lb{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(6,4,11,.97)}
