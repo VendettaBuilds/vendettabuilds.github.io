@@ -49,35 +49,97 @@
     });
   });
 
-  /* --- 3D block build in the hero --- */
+  /* --- floating 3D Roblox brick (2x4) in the hero --- */
   const scene = $('#scene');
   if (scene) {
-    const S = 60;
-    const blocks = [
-      [-1, 0, -1], [0, 0, -1], [1, 0, -1], [-1, 0, 0], [0, 0, 0], [1, 0, 0], [-1, 0, 1], [0, 0, 1], [1, 0, 1],
-      [0, 1, 0], [1, 1, -1], [-1, 1, 1], [0, 2, 0], [1, 2, -1], [0, 3, 0]
-    ];
-    const make = ([x, y, z], i, extra) => {
-      const b = document.createElement('div');
-      b.className = 'block' + (extra ? ' ' + extra : '');
-      const set = (k, v) => b.style.setProperty(k, v);
-      set('--x', x * S + 'px'); set('--y', -y * S + 'px'); set('--z', z * S + 'px');
-      set('--sx', (x * S + (Math.random() - 0.5) * 700) + 'px');
-      set('--sy', (-y * S - 350 - Math.random() * 300) + 'px');
-      set('--sz', (z * S + (Math.random() - 0.5) * 700) + 'px');
-      set('--d', (0.8 + i * 0.075).toFixed(3) + 's');
-      const c = document.createElement('div');
-      c.className = 'cube' + (y >= 3 || (y === 2 && x === 1) ? ' lit' : '');
-      ['f', 'k', 'r', 'l', 't'].forEach(f => { // no bottom face: the camera always looks down on the build
-        const face = document.createElement('i');
-        face.className = 'face ' + f;
-        c.appendChild(face);
-      });
-      b.appendChild(c);
-      scene.appendChild(b);
+    const U = 72, L = 4 * U, W = 2 * U, H = Math.round(1.2 * U), S = Math.round(0.52 * U), SH = Math.round(0.2 * U);
+    // a flat face: w x h, centred on its group's origin, then turned / pushed into place
+    const face = (parent, cls, w, h, tf) => {
+      const f = document.createElement('i');
+      f.className = cls;
+      f.style.cssText = `width:${w}px;height:${h}px;margin:${-h / 2}px 0 0 ${-w / 2}px;transform:${tf}`;
+      parent.appendChild(f);
     };
-    blocks.forEach((p, i) => make(p, i));
-    make([1, 1.35, 1], blocks.length, 'ghost'); // the block "being placed"
+    const brick = document.createElement('div');
+    brick.className = 'brick';
+    face(brick, 'bf top', L, W, `rotateX(90deg) translateZ(${H / 2}px)`);
+    face(brick, 'bf bot', L, W, `rotateX(-90deg) translateZ(${H / 2}px)`);
+    // sides s0-s3 = front, right, back, left: each gets its own light (--o0..--o3) as the brick turns
+    face(brick, 'bf s0', L, H, `translateZ(${W / 2}px)`);
+    face(brick, 'bf s1', W, H, `rotateY(90deg) translateZ(${L / 2}px)`);
+    face(brick, 'bf s2', L, H, `rotateY(180deg) translateZ(${W / 2}px)`);
+    face(brick, 'bf s3', W, H, `rotateY(-90deg) translateZ(${L / 2}px)`);
+    for (let j = 0; j < 2; j++) for (let i = 0; i < 4; i++) {
+      const st = document.createElement('div');
+      st.className = 'stud';
+      st.style.cssText = `--d:${(1.55 + (j * 4 + i) * 0.08).toFixed(2)}s;transform:translate3d(${(i - 1.5) * U}px,${-H / 2}px,${(j - 0.5) * U}px)`;
+      face(st, 'sf top', S, S, `rotateX(90deg) translateZ(${SH}px)`);
+      face(st, 'sf s0', S, SH, `translateY(${-SH / 2}px) translateZ(${S / 2}px)`);
+      face(st, 'sf s1', S, SH, `translateY(${-SH / 2}px) rotateY(90deg) translateZ(${S / 2}px)`);
+      face(st, 'sf s2', S, SH, `translateY(${-SH / 2}px) rotateY(180deg) translateZ(${S / 2}px)`);
+      face(st, 'sf s3', S, SH, `translateY(${-SH / 2}px) rotateY(-90deg) translateZ(${S / 2}px)`);
+      brick.appendChild(st);
+    }
+    scene.appendChild(brick);
+
+    // motion: slow spin + float + sway, drag to spin it (it keeps spinning, then slows back), click = hop + fast spin
+    const art = $('#heroArt'), ground = $('.ground'), D = Math.PI / 180, LIGHT = -35; // light from the front-left
+    const BASE = 9; // degrees per second when nobody touches it (slow-mo)
+    let yaw = 45, vel = BASE, hopAt = -9, t0 = performance.now(), last = t0, raf = 0, onScreen = true, drag = null;
+    const pose = (t, still) => {
+      const bob = still ? 0 : Math.sin(t * 2 * Math.PI / 7) * 12;
+      const hp = (t - hopAt) / 0.75, hop = hp > 0 && hp < 1 ? Math.sin(hp * Math.PI) * 46 : 0;
+      const roll = still ? 0 : Math.sin(t * 2 * Math.PI / 11) * 3;
+      const pitch = -26 + (still ? 0 : Math.sin(t * 2 * Math.PI / 9) * 3);
+      scene.style.transform = `translateY(${(bob - hop).toFixed(2)}px) rotateZ(${roll.toFixed(2)}deg) rotateX(${pitch.toFixed(2)}deg) rotateY(${yaw.toFixed(2)}deg)`;
+      for (let k = 0; k < 4; k++) { // a side facing the light is bright, one turned away goes dark
+        const lit = Math.max(0, Math.cos((yaw + k * 90 - LIGHT) * D));
+        scene.style.setProperty('--o' + k, (0.62 * (1 - lit)).toFixed(3));
+      }
+      const up = (bob - hop) / 60; // higher brick = smaller, fainter shadow
+      ground.style.transform = `translate(-50%,-50%) scale(${(1 + up * 0.5).toFixed(3)})`;
+      ground.style.opacity = (1 + up * 0.8).toFixed(3);
+    };
+    const frame = now => {
+      raf = 0;
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (!drag) { vel += (BASE - vel) * Math.min(1, dt * 1.2); yaw += vel * dt; }
+      pose((now - t0) / 1000);
+      if (onScreen && !fast) raf = requestAnimationFrame(frame);
+    };
+    const run = () => {
+      if (reduce) return pose(0, true);
+      if (fast) { cancelAnimationFrame(raf); raf = 0; yaw = 45; return pose(0, true); } // High Speed: a still brick
+      if (!raf && onScreen) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    };
+    new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; run(); }).observe(art);
+    speedHooks.push(run);
+    pose(0, true);
+
+    if (!reduce) {
+      art.addEventListener('pointerdown', e => {
+        if (fast || e.button > 0) return;
+        if (e.pointerType === 'mouse') e.preventDefault(); // no text selection while spinning it
+        drag = { x: e.clientX, lx: e.clientX, lt: performance.now(), v: 0, moved: false, onBrick: !!e.target.closest('.brick') };
+      });
+      addEventListener('pointermove', e => {
+        if (!drag) return;
+        const now = performance.now(), dx = e.clientX - drag.lx;
+        if (Math.abs(e.clientX - drag.x) > 6) drag.moved = true;
+        yaw += dx * 0.45;
+        drag.v = drag.v * 0.6 + (dx * 0.45 / Math.max(8, now - drag.lt) * 1000) * 0.4;
+        drag.lx = e.clientX; drag.lt = now;
+      });
+      const release = () => {
+        if (!drag) return;
+        if (drag.moved) vel = Math.max(-720, Math.min(720, drag.v)); // fling: keeps spinning, then slows back
+        else if (drag.onBrick) { hopAt = (performance.now() - t0) / 1000; vel = (vel < 0 ? -1 : 1) * 560; } // click
+        drag = null;
+      };
+      addEventListener('pointerup', release);
+      addEventListener('pointercancel', release);
+    }
 
     const wrap = $('#tiltWrap'), aurora = $('.aurora');
     if (fine && !reduce) {
@@ -156,7 +218,7 @@
       dot.style.transform = `translate(${mx}px, ${my}px)`;
       if (!following) { following = true; requestAnimationFrame(follow); }
     }, { passive: true });
-    document.addEventListener('mouseover', e => ring.classList.toggle('big', !!e.target.closest('a, button, .card, .member')));
+    document.addEventListener('mouseover', e => ring.classList.toggle('big', !!e.target.closest('a, button, .card, .member, .brick')));
     document.addEventListener('mouseleave', () => body.classList.add('cursor-out'));
     document.addEventListener('mouseenter', () => body.classList.remove('cursor-out'));
 

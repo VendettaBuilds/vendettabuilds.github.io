@@ -108,30 +108,34 @@ body.loaded .reveal-up{opacity:1;translate:0 0}
 .scroll-hint i::after{content:"";position:absolute;left:0;top:-40%;width:1px;height:40%;background:var(--p2);animation:drop 1.8s var(--ease) infinite}
 @keyframes drop{to{top:100%}}
 
-/* ===== 3D block build ===== */
-.hero-art{position:relative;height:540px;display:grid;place-items:center;perspective:1400px}
-.ground{position:absolute;left:50%;top:62%;width:440px;height:140px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(139,92,246,.4),rgba(139,92,246,.15) 45%,transparent 72%);will-change:transform,opacity;animation:breathe 6s ease-in-out infinite}
+/* ===== floating 3D Roblox brick (built + moved by script.js) ===== */
+.hero-art{position:relative;height:540px;display:grid;place-items:center;perspective:1400px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.ground{position:absolute;left:50%;top:66%;width:440px;height:140px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(139,92,246,.4),rgba(139,92,246,.15) 45%,transparent 72%);will-change:transform,opacity}
 .tilt-wrap{transform-style:preserve-3d;transition:transform .8s var(--ease)}
-.scene{position:relative;width:0;height:0;transform-style:preserve-3d;animation:spin 34s linear infinite}
-@keyframes spin{from{transform:rotateX(-26deg) rotateY(45deg)}to{transform:rotateX(-26deg) rotateY(405deg)}}
-.block{position:absolute;transform-style:preserve-3d;opacity:0;transform:translate3d(var(--sx),var(--sy),var(--sz));transition:transform 1.3s cubic-bezier(.2,.9,.25,1) var(--d),opacity .5s var(--d)}
-body.loaded .block{opacity:1;transform:translate3d(var(--x),var(--y),var(--z))}
-body.ready .block{transition:transform .8s var(--ease),opacity .5s}
-body.ready .hero-art:hover .block{transform:translate3d(calc(var(--x) * 1.22),calc(var(--y) * 1.22 - 14px),calc(var(--z) * 1.22))}
-.cube{position:absolute;left:-30px;top:-30px;width:60px;height:60px;transform-style:preserve-3d}
-.face{position:absolute;inset:0;border:1px solid rgba(196,181,253,.28)}
-.face.f{transform:translateZ(30px);background:linear-gradient(160deg,#2a1d4a,#1a1230)}
-.face.k{transform:rotateY(180deg) translateZ(30px);background:linear-gradient(160deg,#241940,#150f28)}
-.face.r{transform:rotateY(90deg) translateZ(30px);background:linear-gradient(160deg,#21173b,#130d24)}
-.face.l{transform:rotateY(-90deg) translateZ(30px);background:linear-gradient(160deg,#2e2052,#1c1434)}
-.face.t{transform:rotateX(90deg) translateZ(30px);background:linear-gradient(135deg,#4a3384,#2f2158);border-color:rgba(196,181,253,.45)}
-.face.u{transform:rotateX(-90deg) translateZ(30px);background:#0f0a1c}
-.cube.lit .face{background:linear-gradient(160deg,rgba(139,92,246,.85),rgba(91,33,182,.85));border-color:rgba(221,214,254,.7);box-shadow:inset 0 0 18px rgba(221,214,254,.35)}
-.cube.lit .face.t{background:linear-gradient(135deg,#c4b5fd,#8b5cf6)}
-.block.ghost .cube{animation:hover 2.4s ease-in-out infinite}
-.block.ghost .face{background:rgba(139,92,246,.1);border:1px dashed rgba(196,181,253,.85);box-shadow:0 0 18px rgba(139,92,246,.4)}
-@keyframes hover{50%{transform:translateY(-16px)}}
-@keyframes breathe{50%{opacity:.6;transform:translate(-50%,-50%) scale(1.08)}}
+.scene{position:relative;width:0;height:0;transform-style:preserve-3d;transform:rotateX(-26deg) rotateY(45deg)}
+.brick{position:absolute;transform-style:preserve-3d;translate:0 -300px;scale:.55;transition:translate 1.4s cubic-bezier(.2,.9,.25,1) .45s,scale 1.4s cubic-bezier(.2,.9,.25,1) .45s}
+body.loaded .brick{translate:none;scale:none}
+body:not(.has-cursor) .brick{cursor:grab}
+.brick i{position:absolute;left:0;top:0;opacity:0;transition:opacity .6s .45s}
+body.loaded .brick i{opacity:1}
+.bf{border:1px solid rgba(221,214,254,.32)}
+.bf.top{background:radial-gradient(closest-side,rgba(25,6,70,.55) 50%,transparent) 0 0/25% 50%,linear-gradient(135deg,#a98bfa,#7c4ae8 55%,#6331c9);border-color:rgba(237,233,254,.55)}
+.bf.bot{background:#140a2c}
+.bf.s0,.bf.s1,.bf.s2,.bf.s3{background:linear-gradient(180deg,#7a4ce6,#5226b0)}
+/* the turning light: a dark layer on each side, strength set every frame (--o0..--o3) */
+.bf.s0::after,.bf.s1::after,.bf.s2::after,.bf.s3::after,.sf.s0::after,.sf.s1::after,.sf.s2::after,.sf.s3::after{content:"";position:absolute;inset:0;background:#0d0620}
+.s0::after{opacity:var(--o0,.3)}.s1::after{opacity:var(--o1,.3)}.s2::after{opacity:var(--o2,.3)}.s3::after{opacity:var(--o3,.3)}
+.stud{position:absolute;transform-style:preserve-3d;translate:0 -70px;scale:0;transition:translate .7s cubic-bezier(.3,1.5,.5,1) var(--d),scale .5s var(--ease) var(--d)}
+body.loaded .stud{translate:none;scale:none}
+body.ready .stud{transition:translate .5s var(--ease),scale .5s var(--ease)}
+/* hover: the whole brick rises a little and the studs light up (studs stay on the brick) */
+body.ready .brick{transition:translate .6s var(--ease),scale .6s var(--ease)}
+body.ready .hero-art:hover .brick{translate:0 -14px;scale:1.04}
+.sf{border:1px solid rgba(221,214,254,.3)}
+.sf.top{background:linear-gradient(135deg,#d2c2fe,#9466f3 60%,#7d4be6);box-shadow:inset 2px 2px 0 rgba(255,255,255,.45),inset -2px -2px 0 rgba(46,14,110,.4);border-color:rgba(245,243,255,.6);transition:box-shadow .5s var(--ease)}
+.sf.top::before{content:"";position:absolute;inset:24%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);box-shadow:-1px -1px 0 rgba(46,14,110,.25)}
+body.ready .hero-art:hover .sf.top{box-shadow:inset 2px 2px 0 rgba(255,255,255,.45),inset -2px -2px 0 rgba(46,14,110,.4),0 0 22px 4px rgba(196,181,253,.75)}
+.sf.s0,.sf.s1,.sf.s2,.sf.s3{background:linear-gradient(180deg,#8a5cf0,#6232cc)}
 
 /* ===== marquee ===== */
 .marquee{position:relative;z-index:2;overflow:hidden;padding:24px 0;border-block:1px solid var(--line);background:var(--bg2)}
@@ -294,8 +298,8 @@ img{-webkit-user-drag:none;-webkit-user-select:none;user-select:none;-webkit-tou
   .loader{display:none}
   .reveal,.reveal-up{opacity:1;translate:none}
   .split .ch,.dot{transform:none}
-  .block{opacity:1;transform:translate3d(var(--x),var(--y),var(--z))}
-  .scene{transform:rotateX(-26deg) rotateY(45deg)}
+  .brick,.stud{translate:none;scale:none}
+  .brick i{opacity:1}
 }
 
 /* ===== High Speed switch (nav) ===== */
@@ -315,8 +319,8 @@ img{-webkit-user-drag:none;-webkit-user-select:none;user-select:none;-webkit-tou
 
 /* ===== High Speed mode: the costly effects stop or go, the look stays ===== */
 .fast #particles,.fast .cursor,.fast .cursor-dot{display:none!important}
-.fast .aurora span,.fast .ground,.fast .block.ghost .cube,.fast .marquee-track,.fast .avatar::before,.fast .dot,.fast .scroll-hint i::after,.fast .contact-glow{animation:none!important}
-.fast .scene{animation:none!important;transform:rotateX(-26deg) rotateY(45deg)}
+.fast .aurora span,.fast .marquee-track,.fast .avatar::before,.fast .dot,.fast .scroll-hint i::after,.fast .contact-glow{animation:none!important}
+/* the brick stands still in High Speed (script.js) */
 .fast .aurora,.fast #tiltWrap{transform:none!important}
 .fast .card{transform:none!important}
 .fast .card::before{display:none}
