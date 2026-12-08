@@ -125,9 +125,7 @@ body.loaded .brick i{opacity:1}
 /* the turning light: a dark layer on each side, strength set every frame (--o0..--o3) */
 .bf.s0::after,.bf.s1::after,.bf.s2::after,.bf.s3::after,.sf.s0::after,.sf.s1::after,.sf.s2::after,.sf.s3::after{content:"";position:absolute;inset:0;background:#0d0620}
 .s0::after{opacity:var(--o0,.3)}.s1::after{opacity:var(--o1,.3)}.s2::after{opacity:var(--o2,.3)}.s3::after{opacity:var(--o3,.3)}
-.stud{position:absolute;transform-style:preserve-3d;translate:0 -70px;scale:0;transition:translate .45s cubic-bezier(.3,1.5,.5,1) var(--d),scale .35s var(--ease) var(--d)}
-body.loaded .stud{translate:none;scale:none}
-body.ready .stud{transition:translate .5s var(--ease),scale .5s var(--ease)}
+.stud{position:absolute;transform-style:preserve-3d} /* studs come with the brick: no "no studs" phase */
 /* hover: the whole brick rises a little and the studs light up (studs stay on the brick) */
 body.ready .brick{transition:translate .6s var(--ease),scale .6s var(--ease)}
 body.ready .hero-art:hover .brick{translate:0 -14px;scale:1.04}

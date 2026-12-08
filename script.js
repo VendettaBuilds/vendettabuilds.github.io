@@ -72,7 +72,7 @@
     for (let j = 0; j < 2; j++) for (let i = 0; i < 4; i++) {
       const st = document.createElement('div');
       st.className = 'stud';
-      st.style.cssText = `--d:${(0.85 + (j * 4 + i) * 0.035).toFixed(3)}s;transform:translate3d(${(i - 1.5) * U}px,${-H / 2}px,${(j - 0.5) * U}px)`;
+      st.style.cssText = `transform:translate3d(${(i - 1.5) * U}px,${-H / 2}px,${(j - 0.5) * U}px)`;
       face(st, 'sf top', S, S, `rotateX(90deg) translateZ(${SH}px)`);
       face(st, 'sf s0', S, SH, `translateY(${-SH / 2}px) translateZ(${S / 2}px)`);
       face(st, 'sf s1', S, SH, `translateY(${-SH / 2}px) rotateY(90deg) translateZ(${S / 2}px)`);
