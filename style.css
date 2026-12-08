@@ -113,10 +113,10 @@ body.loaded .reveal-up{opacity:1;translate:0 0}
 .ground{position:absolute;left:50%;top:66%;width:440px;height:140px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(139,92,246,.4),rgba(139,92,246,.15) 45%,transparent 72%);will-change:transform,opacity}
 .tilt-wrap{transform-style:preserve-3d;transition:transform .8s var(--ease)}
 .scene{position:relative;width:0;height:0;transform-style:preserve-3d;transform:rotateX(-26deg) rotateY(45deg)}
-.brick{position:absolute;transform-style:preserve-3d;translate:0 -300px;scale:.55;transition:translate 1.4s cubic-bezier(.2,.9,.25,1) .45s,scale 1.4s cubic-bezier(.2,.9,.25,1) .45s}
+.brick{position:absolute;transform-style:preserve-3d;translate:0 -300px;scale:.55;transition:translate 1s cubic-bezier(.2,.9,.25,1) .25s,scale 1s cubic-bezier(.2,.9,.25,1) .25s}
 body.loaded .brick{translate:none;scale:none}
 body:not(.has-cursor) .brick{cursor:grab}
-.brick i{position:absolute;left:0;top:0;opacity:0;transition:opacity .6s .45s}
+.brick i{position:absolute;left:0;top:0;opacity:0;transition:opacity .4s .25s}
 body.loaded .brick i{opacity:1}
 .bf{border:1px solid rgba(221,214,254,.32)}
 .bf.top{background:radial-gradient(closest-side,rgba(25,6,70,.55) 50%,transparent) 0 0/25% 50%,linear-gradient(135deg,#a98bfa,#7c4ae8 55%,#6331c9);border-color:rgba(237,233,254,.55)}
@@ -125,7 +125,7 @@ body.loaded .brick i{opacity:1}
 /* the turning light: a dark layer on each side, strength set every frame (--o0..--o3) */
 .bf.s0::after,.bf.s1::after,.bf.s2::after,.bf.s3::after,.sf.s0::after,.sf.s1::after,.sf.s2::after,.sf.s3::after{content:"";position:absolute;inset:0;background:#0d0620}
 .s0::after{opacity:var(--o0,.3)}.s1::after{opacity:var(--o1,.3)}.s2::after{opacity:var(--o2,.3)}.s3::after{opacity:var(--o3,.3)}
-.stud{position:absolute;transform-style:preserve-3d;translate:0 -70px;scale:0;transition:translate .7s cubic-bezier(.3,1.5,.5,1) var(--d),scale .5s var(--ease) var(--d)}
+.stud{position:absolute;transform-style:preserve-3d;translate:0 -70px;scale:0;transition:translate .45s cubic-bezier(.3,1.5,.5,1) var(--d),scale .35s var(--ease) var(--d)}
 body.loaded .stud{translate:none;scale:none}
 body.ready .stud{transition:translate .5s var(--ease),scale .5s var(--ease)}
 /* hover: the whole brick rises a little and the studs light up (studs stay on the brick) */
