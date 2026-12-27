@@ -238,6 +238,7 @@ body.ready .hero-art:hover .sf.top{box-shadow:inset 2px 2px 0 rgba(255,255,255,.
 
 /* pictures: no drag, no long-press "save image", no right-click on the picture itself */
 img{-webkit-user-drag:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.card-new{position:absolute;left:76px;top:16px;z-index:1;padding:6px 12px;border-radius:999px;background:linear-gradient(135deg,var(--p1),#6d28d9);box-shadow:0 0 18px rgba(139,92,246,.55);font-family:var(--fh);font-weight:700;font-size:12px;line-height:1.35;letter-spacing:.16em;text-transform:uppercase;color:#fff}
 .card-media img,.lb img,.avatar img{pointer-events:none}
 
 /* ===== lightbox (click a build) ===== */
