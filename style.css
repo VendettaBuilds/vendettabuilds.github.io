@@ -271,7 +271,7 @@ img{-webkit-user-drag:none;-webkit-user-select:none;user-select:none;-webkit-tou
   .hero-art .scene{scale:.72}
   .nav-links{display:none}
   .grid{grid-template-columns:1fr 1fr}
-  .card.wide{grid-column:span 2}
+  .card.wide,.card:last-child{grid-column:span 2}
   .team{grid-template-columns:1fr}
   .member{flex-direction:row;align-items:center;gap:28px}
   .steps{grid-template-columns:1fr 1fr;row-gap:20px}
@@ -282,7 +282,7 @@ img{-webkit-user-drag:none;-webkit-user-select:none;user-select:none;-webkit-tou
   .hero-art .scene{scale:.6}
   .hero-foot span{display:none}
   .grid{grid-template-columns:1fr}
-  .card.wide{grid-column:auto}
+  .card.wide,.card:last-child{grid-column:auto}
   .member{flex-direction:column;align-items:flex-start;padding:30px 24px}
   .steps{grid-template-columns:1fr}
   .discord{flex-wrap:wrap}
